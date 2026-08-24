@@ -10,6 +10,10 @@
 
 A local-first web application that automatically detects and redacts (blurs, pixelates, or blacks out) sensitive text, emails, and phone numbers from video files with zero cloud uploads.
 
+<p align="center">
+  <img src="1.jpg" alt="Video Text Redactor UI Preview" width="100%">
+</p>
+
 ---
 
 ## Features
