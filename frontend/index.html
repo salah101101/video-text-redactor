@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Text Redactor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="logo-badge">
+        <div class="logo-icon">VTR</div>
+        <div>
+          <h1>Video Text Redactor</h1>
+          <p class="subtitle">Automated text detection, redaction and tracking in video files</p>
+        </div>
+      </div>
+      <div class="local-pill">
+        <span class="status-dot"></span>
+        <span>Local Processing</span>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Column: Video Upload -->
+      <section class="card upload-card">
+        <div class="card-header">
+          <h2>1. Source Video</h2>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <input type="file" id="videoInput" accept="video/mp4,video/mov,video/avi,video/mkv,video/webm" hidden>
+          <div class="drop-content" id="dropContent">
+            <div class="upload-icon-box">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <p class="upload-title">Drag and drop video file here or <span class="browse-btn">browse</span></p>
+            <span class="upload-hint">Supported formats: MP4, MOV, AVI, MKV, WebM</span>
+          </div>
+
+          <div id="uploadLoader" class="upload-loader hidden">
+            <div class="spinner"></div>
+            <p>Loading video file...</p>
+          </div>
+
+          <div id="videoInfoBox" class="video-info-box hidden">
+            <div class="video-preview-wrapper">
+              <video id="rawVideoPlayer" controls playsinline></video>
+            </div>
+            <div class="info-chips">
+              <span class="chip" id="infoName">video.mp4</span>
+              <span class="chip" id="infoDuration">00:00</span>
+              <span class="chip" id="infoRes">1920x1080</span>
+              <span class="chip" id="infoFps">30 fps</span>
+            </div>
+            <button type="button" id="changeVideoBtn" class="btn btn-secondary btn-sm">Change Video</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Settings -->
+      <section class="card settings-card">
+        <div class="card-header">
+          <h2>2. Redaction Configuration</h2>
+        </div>
+
+        <div class="form-group">
+          <label for="targetsInput" class="form-label">
+            <span>Target Words & Patterns</span>
+            <span class="label-hint">(one phrase, word, or email per line)</span>
+          </label>
+          <textarea
+            id="targetsInput"
+            class="custom-textarea"
+            placeholder="JohnDoe&#10;user@example.com&#10;123456&#10;Account Number"
+            rows="4"
+          ></textarea>
+
+          <div class="presets-row">
+            <span class="presets-label">Quick add:</span>
+            <button type="button" class="preset-chip" data-val="user@example.com">+ user@example.com</button>
+            <button type="button" class="preset-chip" data-val="123456">+ 123456</button>
+            <button type="button" class="preset-chip" data-val="Confidential">+ Confidential</button>
+          </div>
+        </div>
+
+        <div class="checkbox-grid">
+          <label class="custom-checkbox">
+            <input type="checkbox" id="autoEmails">
+            <span class="checkmark"></span>
+            <span>Auto-detect all email addresses</span>
+          </label>
+          <label class="custom-checkbox">
+            <input type="checkbox" id="autoPhones">
+            <span class="checkmark"></span>
+            <span>Auto-detect phone numbers</span>
+          </label>
+          <label class="custom-checkbox">
+            <input type="checkbox" id="fuzzyMatch" checked>
+            <span class="checkmark"></span>
+            <span>Fuzzy matching (OCR tolerance)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Redaction Method:</label>
+          <div class="radio-cards">
+            <label class="radio-card">
+              <input type="radio" name="redactionType" value="blur" checked>
+              <div class="radio-card-content">
+                <span class="type-tag">BLUR</span>
+                <span class="title">Gaussian Blur</span>
+                <span class="desc">Smooth privacy filter</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="redactionType" value="pixelate">
+              <div class="radio-card-content">
+                <span class="type-tag">MOSAIC</span>
+                <span class="title">Pixelate</span>
+                <span class="desc">Square grid mosaic</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="redactionType" value="solid">
+              <div class="radio-card-content">
+                <span class="type-tag">SOLID</span>
+                <span class="title">Solid Box</span>
+                <span class="desc">Opaque black mask</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="strengthGroup">
+          <div class="slider-header">
+            <label for="strengthSlider" class="form-label">Mask Intensity:</label>
+            <span id="strengthValue" class="slider-value">35%</span>
+          </div>
+          <input type="range" id="strengthSlider" min="5" max="100" value="35" class="custom-slider">
+        </div>
+
+        <div class="form-group">
+          <div class="slider-header">
+            <label for="paddingSlider" class="form-label">Region Padding:</label>
+            <span id="paddingValue" class="slider-value">8 px</span>
+          </div>
+          <input type="range" id="paddingSlider" min="0" max="30" value="8" class="custom-slider">
+        </div>
+
+        <div class="actions-row">
+          <button type="button" id="scanBtn" class="btn btn-secondary" disabled>
+            <span>Scan & Preview</span>
+          </button>
+          <button type="button" id="processBtn" class="btn btn-primary" disabled>
+            <span>Process Video (MP4)</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Scan Preview Section -->
+    <section id="scanSection" class="card scan-section hidden">
+      <div class="card-header">
+        <div class="header-with-badge">
+          <h2>Detection Preview</h2>
+          <span class="badge" id="scanMatchesBadge">0 matches</span>
+        </div>
+        <button type="button" id="closeScanBtn" class="btn-icon" aria-label="Close">x</button>
+      </div>
+
+      <div class="detected-words-summary" id="detectedWordsList"></div>
+      <div class="preview-carousel" id="previewCarousel"></div>
+    </section>
+
+    <!-- Progress Section -->
+    <section id="progressSection" class="card progress-section hidden">
+      <div class="card-header">
+        <h2 id="progressTitle">Processing video...</h2>
+        <span class="pulse-indicator"></span>
+      </div>
+
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+      </div>
+
+      <div class="progress-metrics">
+        <span id="progressPercent">0%</span>
+        <span id="progressFrames">Frame 0 of 0</span>
+        <span id="progressFps">Speed: 0 fps</span>
+        <span id="progressEta">ETA: --</span>
+      </div>
+    </section>
+
+    <!-- Output Section -->
+    <section id="outputSection" class="card output-section hidden">
+      <div class="card-header success-header">
+        <div class="header-with-badge">
+          <div class="success-dot"></div>
+          <h2 id="outputTitle">Processing Complete</h2>
+        </div>
+      </div>
+
+      <div class="output-content">
+        <div class="video-preview-wrapper output-video-wrapper">
+          <video id="outputVideoPlayer" controls playsinline></video>
+        </div>
+
+        <div class="download-actions">
+          <a id="downloadBtn" href="#" class="btn btn-success btn-lg" download>
+            <span>Download Processed Video (MP4)</span>
+          </a>
+          <button type="button" id="resetBtn" class="btn btn-secondary">Process Another Video</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

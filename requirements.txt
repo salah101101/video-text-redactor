@@ -1,0 +1,10 @@
+fastapi==0.110.0
+uvicorn[standard]==0.28.0
+python-multipart==0.0.9
+opencv-python==4.9.0.80
+easyocr==1.7.1
+imageio-ffmpeg==0.4.9
+numpy>=1.24.0,<2.0.0
+pillow>=10.0.0
+thefuzz==0.22.1
+python-Levenshtein==0.25.0
